@@ -1,0 +1,115 @@
+:root {
+    --brukt-primary: #198754;
+    --brukt-primary-dark: #146c43;
+    --brukt-primary-soft: #e8f5ee;
+    --brukt-bg-outer: #e9ecef;
+    --brukt-bg-app: #f8f9fa;
+    --brukt-text-main: #1e293b;
+}
+
+body {
+    background-color: var(--brukt-bg-outer);
+    color: var(--brukt-text-main);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Kontainer utama bergaya layar ponsel (min 320px, max 480px) */
+.app-shell {
+    min-width: 320px;
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background-color: var(--brukt-bg-app);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 76px; /* Ruang untuk bottom navigation */
+}
+
+/* Top App Bar */
+.app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+}
+
+.brand-logo {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--brukt-primary);
+    letter-spacing: -0.5px;
+    text-decoration: none;
+}
+
+/* Bottom Navigation Bar */
+.app-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    min-width: 320px;
+    max-width: 480px;
+    height: 64px;
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    z-index: 1030;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.app-bottom-nav .nav-item-link {
+    flex: 1;
+    text-align: center;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 0.7rem;
+    font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 0;
+    transition: color 0.15s ease;
+}
+
+.app-bottom-nav .nav-item-link i {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.app-bottom-nav .nav-item-link.active {
+    color: var(--brukt-primary);
+    font-weight: 700;
+}
+
+/* Tombol tengah (+ Bagikan) */
+.nav-fab-wrapper {
+    position: relative;
+    top: -12px;
+}
+
+.nav-fab-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--brukt-primary);
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(25, 135, 84, 0.35);
+    border: 3px solid #ffffff;
+}
+
+.nav-fab-btn:hover {
+    background-color: var(--brukt-primary-dark);
+}
