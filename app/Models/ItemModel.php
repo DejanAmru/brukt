@@ -98,5 +98,49 @@ class ItemModel extends Model
             ->first();
     }
 
-    
+    /**
+     * Ambil daftar barang milik pengguna tertentu (selain yang sudah dihapus).
+     */
+    public function getByOwner(int $userId, string $status = ''): array
+    {
+        $builder = $this->where('user_id', $userId)
+            ->where('status !=', 'removed');
+
+        if (in_array($status, ['available', 'reserved', 'completed'], true)) {
+            $builder->where('status', $status);
+        }
+
+        return $builder->orderBy('updated_at', 'DESC')
+            ->orderBy('id', 'DESC')
+            ->findAll();
+    }
+
+    /**
+     * Hitung ringkasan jumlah barang milik pengguna berdasarkan status.
+     */
+    public function getOwnerStats(int $userId): array
+    {
+        $rows = $this->select('status, COUNT(*) AS total')
+            ->where('user_id', $userId)
+            ->where('status !=', 'removed')
+            ->groupBy('status')
+            ->findAll();
+
+        $stats = [
+            'available' => 0,
+            'reserved'  => 0,
+            'completed' => 0,
+            'total'     => 0,
+        ];
+
+        foreach ($rows as $row) {
+            $st = (string) $row['status'];
+            if (array_key_exists($st, $stats)) {
+                $stats[$st] = (int) $row['total'];
+                $stats['total'] += (int) $row['total'];
+            }
+        }
+
+        return $stats;
+    }
 }
