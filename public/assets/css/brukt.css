@@ -389,3 +389,140 @@ body {
     border: 2px solid var(--brukt-primary-soft);
     flex-shrink: 0;
 }
+
+/* Halaman Barang Saya */
+.my-item-thumb {
+    width: 78px;
+    height: 78px;
+    border-radius: 0.75rem;
+    object-fit: cover;
+    background-color: var(--brukt-primary-soft);
+    flex-shrink: 0;
+}
+
+.my-item-thumb-fallback {
+    width: 78px;
+    height: 78px;
+    border-radius: 0.75rem;
+    background-color: var(--brukt-primary-soft);
+    color: var(--brukt-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    flex-shrink: 0;
+}
+
+/* Halaman Peta & Jelajah */
+.explore-map {
+    width: 100%;
+    height: 320px;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+.brukt-pin-wrap {
+    background: transparent;
+    border: 0;
+}
+
+.brukt-pin {
+    width: 30px;
+    height: 30px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
+}
+
+.brukt-pin i {
+    transform: rotate(45deg);
+    font-size: 0.85rem;
+    line-height: 1;
+}
+
+.brukt-pin-hibah {
+    background-color: var(--brukt-primary);
+    color: #ffffff;
+}
+
+.brukt-pin-tukar {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.brukt-pin-user {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #0d6efd;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 5px rgba(13, 110, 253, 0.25);
+}
+
+.explore-map .leaflet-popup-content {
+    margin: 10px 12px;
+    width: 210px !important;
+}
+
+.map-popup-thumb {
+    width: 100%;
+    height: 92px;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    background-color: var(--brukt-primary-soft);
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.map-popup-fallback {
+    width: 100%;
+    height: 76px;
+    border-radius: 0.5rem;
+    background-color: var(--brukt-primary-soft);
+    color: var(--brukt-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.explore-item-card {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    border: 1px solid transparent;
+}
+
+.explore-item-card.is-highlighted {
+    border-color: var(--brukt-primary);
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15) !important;
+}
+
+.explore-item-thumb {
+    width: 74px;
+    height: 74px;
+    border-radius: 0.75rem;
+    object-fit: cover;
+    background-color: var(--brukt-primary-soft);
+    flex-shrink: 0;
+}
+
+.explore-item-thumb-fallback {
+    width: 74px;
+    height: 74px;
+    border-radius: 0.75rem;
+    background-color: var(--brukt-primary-soft);
+    color: var(--brukt-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+}

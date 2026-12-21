@@ -40,3 +40,22 @@ $routes->group('barang', ['filter' => 'auth'], static function ($routes) {
 
 // Detail Barang (publik)
 $routes->get('barang/(:num)', 'ItemController::show/$1');
+
+// Kelola Barang Saya & Posting Barang (wajib login)
+$routes->get('barang-saya', 'ItemController::myItems', ['filter' => 'auth']);
+
+$routes->group('barang', ['filter' => 'auth'], static function ($routes) {
+    $routes->get('tambah', 'ItemController::create');
+    $routes->post('tambah', 'ItemController::store');
+    $routes->get('(:num)/edit', 'ItemController::edit/$1');
+    $routes->post('(:num)/edit', 'ItemController::update/$1');
+    $routes->post('(:num)/status', 'ItemController::updateStatus/$1');
+    $routes->post('(:num)/hapus', 'ItemController::delete/$1');
+});
+
+// Detail Barang (publik)
+$routes->get('barang/(:num)', 'ItemController::show/$1');
+
+// Halaman Peta & Jelajah Sekitar (publik)
+$routes->get('jelajahi', 'ExploreController::index');
+$routes->get('peta', 'ExploreController::index');
