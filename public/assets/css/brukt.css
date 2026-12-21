@@ -113,3 +113,122 @@ body {
 .nav-fab-btn:hover {
     background-color: var(--brukt-primary-dark);
 }
+
+/* Layout polos tanpa bottom nav (Splash, Onboarding, Auth) */
+.app-shell-blank {
+    padding-bottom: 0;
+    background-color: #ffffff;
+}
+
+/* Splash Screen */
+.splash-screen {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--brukt-primary) 0%, var(--brukt-primary-dark) 100%);
+    color: #ffffff;
+}
+
+.splash-logo-box {
+    width: 88px;
+    height: 88px;
+    border-radius: 24px;
+    background-color: rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.75rem;
+    animation: bruktPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes bruktPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+}
+
+/* Onboarding */
+.onboarding-icon-circle {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    background-color: var(--brukt-primary-soft);
+    color: var(--brukt-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    margin: 0 auto 1.5rem;
+}
+
+.onboarding-indicators button {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50%;
+    background-color: #cbd5e1 !important;
+    border: 0 !important;
+    opacity: 1 !important;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.onboarding-indicators button.active {
+    width: 26px !important;
+    border-radius: 999px;
+    background-color: var(--brukt-primary) !important;
+}
+
+/* Auth (Masuk & Daftar) */
+.auth-icon-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background-color: var(--brukt-primary-soft);
+    color: var(--brukt-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+}
+
+.app-shell-blank .form-control:focus {
+    border-color: var(--brukt-primary);
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+}
+
+/* Profil & Akun */
+.profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--brukt-primary-soft);
+}
+
+.profile-avatar-lg {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--brukt-primary-soft);
+}
+
+.profile-avatar-fallback {
+    background-color: var(--brukt-primary-soft);
+    color: var(--brukt-primary);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.profile-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1rem;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.15s ease;
+}
+
+.profile-menu-item:hover {
+    background-color: #f8fafc;
+}
