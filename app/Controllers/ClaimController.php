@@ -41,11 +41,15 @@ class ClaimController extends BaseController
             ? $this->claimModel->getIncomingForOwner($userId, $status)
             : $this->claimModel->getOutgoingForClaimer($userId, $status);
 
+        $claimIds  = array_map(static fn ($c) => (int) $c['id'], $claims);
+        $meetupMap = (new MeetupScheduleModel())->getMapByClaimIds($claimIds);
+
         return view('claims/index', [
             'title'           => 'Aktivitas Klaim — Brukt',
             'activeTab'       => $tab,
             'activeStatus'    => $status,
             'claims'          => $claims,
+            'meetupMap'       => $meetupMap,
             'incomingPending' => $incomingPending,
         ]);
     }

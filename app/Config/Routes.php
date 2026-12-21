@@ -90,3 +90,19 @@ $routes->group('push', ['filter' => 'auth'], static function ($routes) {
 $routes->get('klaim/(:num)/jadwal', 'MeetupController::form/$1', ['filter' => 'auth']);
 $routes->post('klaim/(:num)/jadwal', 'MeetupController::save/$1', ['filter' => 'auth']);
 $routes->post('klaim/(:num)/jadwal/konfirmasi', 'MeetupController::confirm/$1', ['filter' => 'auth']);
+
+// Laporan Barang & Pengguna (wajib login)
+$routes->group('laporan', ['filter' => 'auth'], static function ($routes) {
+    $routes->get('/', 'ReportController::index');
+    $routes->get('barang/(:num)', 'ReportController::createItem/$1');
+    $routes->post('barang/(:num)', 'ReportController::storeItem/$1');
+    $routes->get('pengguna/(:num)', 'ReportController::createUser/$1');
+    $routes->post('pengguna/(:num)', 'ReportController::storeUser/$1');
+    $routes->post('(:num)/hapus', 'ReportController::delete/$1');
+});
+
+// Obrolan Internal (wajib login)
+$routes->get('obrolan', 'ChatController::index', ['filter' => 'auth']);
+$routes->get('klaim/(:num)/obrolan', 'ChatController::room/$1', ['filter' => 'auth']);
+$routes->get('klaim/(:num)/obrolan/pesan', 'ChatController::messages/$1', ['filter' => 'auth']);
+$routes->post('klaim/(:num)/obrolan/kirim', 'ChatController::send/$1', ['filter' => 'auth']);

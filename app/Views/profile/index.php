@@ -130,6 +130,14 @@
             <i class="bi bi-chevron-right text-muted small"></i>
         </a>
 
+        <a href="<?= base_url('laporan') ?>" class="profile-menu-item border-bottom">
+            <span class="d-flex align-items-center gap-3 small fw-semibold">
+                <i class="bi bi-flag text-success fs-5"></i>
+                Laporan Saya
+            </span>
+            <i class="bi bi-chevron-right text-muted small"></i>
+        </a>
+
         <a href="<?= base_url('jelajahi') ?>" class="profile-menu-item">
             <span class="d-flex align-items-center gap-3 small fw-semibold">
                 <i class="bi bi-box-seam text-success fs-5"></i>

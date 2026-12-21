@@ -192,6 +192,16 @@
                 <i class="bi <?= $isHibah ? 'bi-hand-thumbs-up' : 'bi-arrow-left-right' ?> me-1"></i>
                 <?= $isHibah ? 'Ajukan Klaim Hibah' : 'Ajukan Tukar Barang' ?>
             </button>
+
+            <?php if (session()->get('isLoggedIn') && (int) session()->get('user_id') !== (int) $item['user_id']): ?>
+    <div class="text-center mt-2">
+        <a href="<?= esc(base_url('laporan/barang/' . $item['id'])) ?>"
+           class="btn btn-link btn-sm text-danger text-decoration-none"
+           style="font-size: 0.76rem;">
+            <i class="bi bi-flag me-1"></i>Laporkan barang ini
+        </a>
+    </div>
+<?php endif; ?>
         <?php endif; ?>
     </div>
 </div>

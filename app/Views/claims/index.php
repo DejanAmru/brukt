@@ -243,6 +243,85 @@
                                 <?php endif; ?>
                             </div>
 
+                            <?php
+                            $meetup = $meetupMap[(int) $claim['id']] ?? null;
+                            $meetupBadgeMap = [
+                                'proposed'    => ['label' => 'Menunggu Konfirmasi', 'class' => 'bg-warning-subtle text-dark'],
+                                'rescheduled' => ['label' => 'Dijadwalkan Ulang', 'class' => 'bg-warning-subtle text-dark'],
+                                'confirmed'   => ['label' => 'Terkonfirmasi', 'class' => 'bg-success-subtle text-success'],
+                            ];
+                            $meetupBadge = $meetup
+                                ? ($meetupBadgeMap[$meetup['status']] ?? $meetupBadgeMap['proposed'])
+                                : null;
+                            $mapsUrl = ($meetup && $meetup['latitude'] !== null && $meetup['longitude'] !== null)
+                                ? 'https://www.google.com/maps?q=' . $meetup['latitude'] . ',' . $meetup['longitude']
+                                : null;
+                        ?>
+                        <div class="bg-light rounded-3 p-2 mt-2 border">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold" style="font-size: 0.74rem;">
+                                    <i class="bi bi-calendar-event text-success me-1"></i>Jadwal & Titik Temu
+                                </span>
+                                <?php if ($meetupBadge): ?>
+                                    <span class="badge rounded-pill <?= esc($meetupBadge['class']) ?>" style="font-size: 0.64rem;">
+                                        <?= esc($meetupBadge['label']) ?>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+
+                            <?php if ($meetup): ?>
+                                <div class="fw-semibold text-dark" style="font-size: 0.78rem;">
+                                    <?= esc($meetup['meeting_point_name']) ?>
+                                </div>
+                                <div class="text-muted" style="font-size: 0.72rem;">
+                                    <i class="bi bi-clock me-1"></i><?= esc(date('d M Y, H:i', strtotime($meetup['scheduled_at']))) ?>
+                                </div>
+                                <?php if (! empty($meetup['meeting_point_address'])): ?>
+                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                        <i class="bi bi-geo-alt me-1"></i><?= esc($meetup['meeting_point_address']) ?>
+                                    </div>
+                                <?php endif; ?>
+
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    <?php if (! $isCompleted && $meetup['status'] !== 'confirmed'): ?>
+                                        <form action="<?= esc(base_url('klaim/' . $claim['id'] . '/jadwal/konfirmasi')) ?>" method="post">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="btn btn-success btn-sm rounded-pill py-0 px-2 fw-semibold" style="font-size: 0.7rem;">
+                                                <i class="bi bi-check2 me-1"></i>Setujui Jadwal
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <?php if (! $isCompleted): ?>
+                                        <a href="<?= esc(base_url('klaim/' . $claim['id'] . '/jadwal')) ?>"
+                                           class="btn btn-outline-success btn-sm rounded-pill py-0 px-2"
+                                           style="font-size: 0.7rem;">
+                                            <i class="bi bi-pencil me-1"></i>Ubah
+                                        </a>
+                                    <?php endif; ?>
+
+                                    <?php if ($mapsUrl): ?>
+                                        <a href="<?= esc($mapsUrl) ?>" target="_blank" rel="noopener noreferrer"
+                                           class="btn btn-outline-secondary btn-sm rounded-pill py-0 px-2"
+                                           style="font-size: 0.7rem;">
+                                            <i class="bi bi-map me-1"></i>Peta
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                            <?php elseif (! $isCompleted): ?>
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <span class="text-muted" style="font-size: 0.72rem;">Belum ada jadwal disepakati.</span>
+                                    <a href="<?= esc(base_url('klaim/' . $claim['id'] . '/jadwal')) ?>"
+                                       class="btn btn-outline-success btn-sm rounded-pill py-0 px-2 fw-semibold"
+                                       style="font-size: 0.7rem;">
+                                        <i class="bi bi-plus-lg me-1"></i>Atur Jadwal
+                                    </a>
+                                </div>
+                            <?php else: ?>
+                                <div class="text-muted" style="font-size: 0.72rem;">Tidak ada catatan jadwal temu.</div>
+                            <?php endif; ?>
+                        </div>
+
                             <div class="d-flex flex-wrap gap-2" style="font-size: 0.72rem;">
                                 <span class="<?= $donorDone ? 'text-success fw-semibold' : 'text-muted' ?>">
                                     <i class="bi <?= $donorDone ? 'bi-check-circle-fill' : 'bi-circle' ?> me-1"></i>

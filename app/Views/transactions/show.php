@@ -27,6 +27,35 @@
     }
 ?>
 
+<?php if (! empty($meetup)): ?>
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <h2 class="h6 fw-bold mb-0">
+                <i class="bi bi-calendar-event text-success me-1"></i> Jadwal & Titik Temu
+            </h2>
+            <span class="badge rounded-pill <?= $meetup['status'] === 'confirmed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark' ?>" style="font-size: 0.68rem;">
+                <?= $meetup['status'] === 'confirmed' ? 'Terkonfirmasi' : ($meetup['status'] === 'rescheduled' ? 'Dijadwalkan Ulang' : 'Menunggu Konfirmasi') ?>
+            </span>
+        </div>
+        <div class="fw-semibold small"><?= esc($meetup['meeting_point_name']) ?></div>
+        <div class="text-muted small">
+            <i class="bi bi-clock me-1"></i><?= esc(date('d M Y, H:i', strtotime($meetup['scheduled_at']))) ?>
+        </div>
+        <?php if (! empty($meetup['meeting_point_address'])): ?>
+            <div class="text-muted small mt-1">
+                <i class="bi bi-geo-alt me-1"></i><?= esc($meetup['meeting_point_address']) ?>
+            </div>
+        <?php endif; ?>
+        <?php if ($meetup['latitude'] !== null && $meetup['longitude'] !== null): ?>
+            <a href="<?= esc('https://www.google.com/maps?q=' . $meetup['latitude'] . ',' . $meetup['longitude']) ?>"
+               target="_blank" rel="noopener noreferrer"
+               class="btn btn-outline-success btn-sm rounded-pill mt-2 align-self-start px-3">
+                <i class="bi bi-map me-1"></i> Buka di Google Maps
+            </a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
+
 <div class="p-3">
     <!-- Navigasi Atas -->
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -223,6 +252,19 @@
                 </form>
             </div>
         </div>
+
+        <?php
+    $counterpartyId   = $isDonor ? (int) $tx['receiver_id'] : (int) $tx['donor_id'];
+    $counterpartyRole = $isDonor ? 'penerima' : 'pemilik barang';
+?>
+<div class="text-center mt-2 mb-3">
+    <a href="<?= esc(base_url('laporan/pengguna/' . $counterpartyId)) ?>"
+       class="btn btn-link btn-sm text-danger text-decoration-none"
+       style="font-size: 0.76rem;">
+        <i class="bi bi-flag me-1"></i>Laporkan <?= esc($counterpartyRole) ?> ini
+    </a>
+</div>
+
     <?php endif; ?>
 </div>
 <?= $this->endSection() ?>
