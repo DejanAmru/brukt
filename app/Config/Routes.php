@@ -31,3 +31,12 @@ $routes->group('akun', ['filter' => 'auth'], static function ($routes) {
     $routes->get('sandi', 'ProfileController::password');
     $routes->post('sandi', 'ProfileController::updatePassword');
 });
+
+// Posting Barang (wajib login)
+$routes->group('barang', ['filter' => 'auth'], static function ($routes) {
+    $routes->get('tambah', 'ItemController::create');
+    $routes->post('tambah', 'ItemController::store');
+});
+
+// Detail Barang (publik)
+$routes->get('barang/(:num)', 'ItemController::show/$1');

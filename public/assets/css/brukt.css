@@ -326,3 +326,66 @@ body {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
+/* Posting & Detail Barang + Peta Leaflet */
+.photo-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 2px dashed #cbd5e1;
+    border-radius: 1rem;
+    background-color: #f8fafc;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.photo-dropzone:hover {
+    border-color: var(--brukt-primary);
+    background-color: var(--brukt-primary-soft);
+}
+
+.photo-dropzone img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.brukt-map {
+    width: 100%;
+    height: 240px;
+    border-radius: 0.9rem;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+}
+
+.item-detail-hero {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background-color: var(--brukt-primary-soft);
+    border-radius: 1rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.item-detail-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.owner-mini-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--brukt-primary-soft);
+    flex-shrink: 0;
+}

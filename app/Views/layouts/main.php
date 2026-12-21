@@ -61,7 +61,7 @@ $segment = $uri->getTotalSegments() > 0 ? $uri->getSegment(1) : '';
             <span>Jelajahi</span>
         </a>
 
-        <a href="<?= base_url('bagikan') ?>" class="nav-item-link <?= ($segment === 'bagikan') ? 'active' : '' ?>">
+        <a href="<?= base_url('barang/tambah') ?>" class="nav-item-link <?= ($segment === 'barang/tambah') ? 'active' : '' ?>">
             <div class="nav-fab-wrapper">
                 <div class="nav-fab-btn">
                     <i class="bi bi-plus-lg fs-5"></i>

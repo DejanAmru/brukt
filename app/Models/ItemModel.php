@@ -86,4 +86,17 @@ class ItemModel extends Model
 
         return $builder->paginate($perPage, 'catalog');
     }
+
+    /**
+     * Ambil detail satu barang lengkap dengan data pemiliknya.
+     */
+    public function getDetailById(int $id): ?array
+    {
+        return $this->select('items.*, users.name AS owner_name, users.avatar AS owner_avatar, users.phone AS owner_phone, users.created_at AS owner_joined_at')
+            ->join('users', 'users.id = items.user_id', 'left')
+            ->where('items.id', $id)
+            ->first();
+    }
+
+    
 }
