@@ -48,13 +48,15 @@
         <?php endif; ?>
     </div>
 
-    <!-- Ringkasan Aktivitas (Akan diisi dinamis di Fase 3 & 4) -->
+    <!-- Ringkasan Aktivitas -->
     <div class="row g-2 mb-3 text-center">
         <div class="col-4">
-            <div class="card border-0 shadow-sm rounded-4 py-2 px-1">
-                <div class="fw-bold text-success fs-5">0</div>
-                <div class="text-muted" style="font-size: 0.72rem;">Barang Aktif</div>
-            </div>
+            <a href="<?= base_url('barang-saya?status=available') ?>" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 py-2 px-1">
+                    <div class="fw-bold text-success fs-5"><?= (int) ($stats['available'] ?? 0) ?></div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Barang Aktif</div>
+                </div>
+            </a>
         </div>
         <div class="col-4">
             <div class="card border-0 shadow-sm rounded-4 py-2 px-1">
@@ -63,15 +65,30 @@
             </div>
         </div>
         <div class="col-4">
-            <div class="card border-0 shadow-sm rounded-4 py-2 px-1">
-                <div class="fw-bold text-success fs-5">0</div>
-                <div class="text-muted" style="font-size: 0.72rem;">Tersalurkan</div>
-            </div>
+            <a href="<?= base_url('barang-saya?status=completed') ?>" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 py-2 px-1">
+                    <div class="fw-bold text-success fs-5"><?= (int) ($stats['completed'] ?? 0) ?></div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Tersalurkan</div>
+                </div>
+            </a>
         </div>
     </div>
 
     <!-- Menu Pengaturan Akun -->
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-3">
+        <a href="<?= base_url('barang-saya') ?>" class="profile-menu-item border-bottom">
+            <span class="d-flex align-items-center gap-3 small fw-semibold">
+                <i class="bi bi-collection text-success fs-5"></i>
+                Barang Saya
+            </span>
+            <span class="d-flex align-items-center gap-2">
+                <span class="badge bg-success-subtle text-success rounded-pill">
+                    <?= (int) ($stats['total'] ?? 0) ?>
+                </span>
+                <i class="bi bi-chevron-right text-muted small"></i>
+            </span>
+        </a>
+
         <a href="<?= base_url('akun/edit') ?>" class="profile-menu-item border-bottom">
             <span class="d-flex align-items-center gap-3 small fw-semibold">
                 <i class="bi bi-person-gear text-success fs-5"></i>

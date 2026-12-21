@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\UserModel;
+use App\Models\ItemModel;
 
 class ProfileController extends BaseController
 {
@@ -20,9 +21,13 @@ class ProfileController extends BaseController
             return redirect()->to('/masuk');
         }
 
+        $itemModel = new ItemModel();
+        $stats     = $itemModel->getOwnerStats((int) $user['id']);
+
         return view('profile/index', [
             'title' => 'Akun Saya — Brukt',
             'user'  => $user,
+            'stats' => $stats,
         ]);
     }
 
