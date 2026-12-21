@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\UserModel;
 use App\Models\ItemModel;
+use App\Models\ClaimModel;
 
 class ProfileController extends BaseController
 {
@@ -21,13 +22,14 @@ class ProfileController extends BaseController
             return redirect()->to('/masuk');
         }
 
-        $itemModel = new ItemModel();
-        $stats     = $itemModel->getOwnerStats((int) $user['id']);
+        $itemModel  = new ItemModel();
+        $claimModel = new ClaimModel();
 
         return view('profile/index', [
-            'title' => 'Akun Saya — Brukt',
-            'user'  => $user,
-            'stats' => $stats,
+            'title'           => 'Akun Saya — Brukt',
+            'user'            => $user,
+            'stats'           => $itemModel->getOwnerStats((int) $user['id']),
+            'incomingPending' => $claimModel->countPendingIncoming((int) $user['id']),
         ]);
     }
 

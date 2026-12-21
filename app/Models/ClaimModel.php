@@ -40,16 +40,19 @@ class ClaimModel extends Model
 
     /**
      * Ambil daftar klaim masuk untuk semua barang milik pengguna (sebagai pemilik/donor).
-     */
+     */    
     public function getIncomingForOwner(int $ownerId, string $status = ''): array
     {
         $builder = $this->select(
             'claims.*, items.title AS item_title, items.photo_path AS item_photo, items.area_name AS item_area, '
             . 'items.status AS item_status, items.type AS item_type, '
-            . 'users.name AS claimer_name, users.avatar AS claimer_avatar, users.phone AS claimer_phone'
+            . 'users.name AS claimer_name, users.avatar AS claimer_avatar, users.phone AS claimer_phone, '
+            . 'transactions.id AS tx_id, transactions.status AS tx_status, '
+            . 'transactions.donor_confirmed_at, transactions.receiver_confirmed_at, transactions.completed_at'
         )
             ->join('items', 'items.id = claims.item_id', 'inner')
             ->join('users', 'users.id = claims.claimer_id', 'left')
+            ->join('transactions', 'transactions.claim_id = claims.id', 'left')
             ->where('items.user_id', $ownerId);
 
         if (in_array($status, ['pending', 'accepted', 'rejected', 'cancelled'], true)) {
@@ -69,10 +72,13 @@ class ClaimModel extends Model
         $builder = $this->select(
             'claims.*, items.title AS item_title, items.photo_path AS item_photo, items.area_name AS item_area, '
             . 'items.status AS item_status, items.type AS item_type, items.user_id AS owner_id, '
-            . 'users.name AS owner_name, users.avatar AS owner_avatar, users.phone AS owner_phone'
+            . 'users.name AS owner_name, users.avatar AS owner_avatar, users.phone AS owner_phone, '
+            . 'transactions.id AS tx_id, transactions.status AS tx_status, '
+            . 'transactions.donor_confirmed_at, transactions.receiver_confirmed_at, transactions.completed_at'
         )
             ->join('items', 'items.id = claims.item_id', 'inner')
             ->join('users', 'users.id = items.user_id', 'left')
+            ->join('transactions', 'transactions.claim_id = claims.id', 'left')
             ->where('claims.claimer_id', $claimerId);
 
         if (in_array($status, ['pending', 'accepted', 'rejected', 'cancelled'], true)) {
@@ -83,7 +89,6 @@ class ClaimModel extends Model
             ->orderBy('claims.id', 'DESC')
             ->findAll();
     }
-
     /**
      * Hitung jumlah klaim masuk berstatus pending untuk pemilik.
      */

@@ -42,6 +42,14 @@
         </div>
     <?php endif; ?>
 
+    <?php if (session()->getFlashdata('error')): ?>
+        <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small rounded-3 mb-3" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            <?= esc(session()->getFlashdata('error')) ?>
+            <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    <?php endif; ?>
+
     <!-- Foto Utama -->
     <div class="item-detail-hero shadow-sm mb-3">
         <?php if ($hasPhoto): ?>
@@ -134,11 +142,20 @@
         </div>
     </div>
 
+<?php $claimErrors = session()->getFlashdata('claim_errors') ?? []; ?>
+
     <!-- Panel Aksi Bawah -->
     <div class="card border-0 shadow-sm rounded-4 p-3">
         <?php if ($isOwner): ?>
-            <div class="small text-muted mb-2">
-                <i class="bi bi-info-circle me-1"></i> Ini adalah barang yang Anda publikasikan.
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-muted">
+                    <i class="bi bi-info-circle me-1"></i> Ini adalah barang Anda.
+                </span>
+                <?php if (($pendingClaimsCount ?? 0) > 0): ?>
+                    <a href="<?= base_url('aktivitas?tab=masuk&status=pending') ?>" class="badge bg-success text-white text-decoration-none rounded-pill px-2 py-1">
+                        <?= (int) $pendingClaimsCount ?> Klaim Menunggu
+                    </a>
+                <?php endif; ?>
             </div>
             <div class="d-flex gap-2">
                 <a href="<?= base_url('barang/' . $item['id'] . '/edit') ?>" class="btn btn-outline-success btn-sm rounded-pill flex-fill fw-semibold">
@@ -148,6 +165,17 @@
                     <i class="bi bi-collection me-1"></i> Barang Saya
                 </a>
             </div>
+        <?php elseif (! empty($existingClaim)): ?>
+            <?php $isAccepted = $existingClaim['status'] === 'accepted'; ?>
+            <div class="alert <?= $isAccepted ? 'alert-success' : 'alert-warning' ?> py-2 px-3 small rounded-3 mb-2">
+                <i class="bi <?= $isAccepted ? 'bi-check-circle-fill' : 'bi-hourglass-split' ?> me-1"></i>
+                <?= $isAccepted
+                    ? 'Pengajuan Anda sudah <strong>Diterima</strong> oleh pemilik!'
+                    : 'Pengajuan Anda sedang <strong>Menunggu</strong> persetujuan pemilik.' ?>
+            </div>
+            <a href="<?= base_url('aktivitas?tab=keluar') ?>" class="btn btn-success w-100 rounded-pill py-2 fw-semibold">
+                <i class="bi bi-list-check me-1"></i> Lihat di Aktivitas Saya
+            </a>
         <?php elseif ($item['status'] !== 'available'): ?>
             <button type="button" class="btn btn-secondary w-100 rounded-pill py-2 fw-semibold" disabled>
                 Barang Saat Ini <?= esc($statusInfo['label']) ?>
@@ -160,13 +188,104 @@
             <button type="button"
                     class="btn <?= $isHibah ? 'btn-success' : 'btn-warning text-dark' ?> w-100 rounded-pill py-2 fw-semibold"
                     data-bs-toggle="modal"
-                    data-bs-target="#claimPreviewModal">
+                    data-bs-target="#claimFormModal">
                 <i class="bi <?= $isHibah ? 'bi-hand-thumbs-up' : 'bi-arrow-left-right' ?> me-1"></i>
                 <?= $isHibah ? 'Ajukan Klaim Hibah' : 'Ajukan Tukar Barang' ?>
             </button>
         <?php endif; ?>
     </div>
 </div>
+
+<!-- Modal Form Pengajuan Klaim Hibah / Tukar Barang -->
+<?php if (session()->get('isLoggedIn') && ! $isOwner && empty($existingClaim) && $item['status'] === 'available'): ?>
+<div class="modal fade" id="claimFormModal" tabindex="-1" aria-labelledby="claimFormLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0">
+            <form action="<?= base_url('barang/' . $item['id'] . '/klaim') ?>" method="post" enctype="multipart/form-data" novalidate>
+                <?= csrf_field() ?>
+
+                <div class="modal-header border-0 pb-1">
+                    <div>
+                        <h3 class="modal-title h6 fw-bold mb-0" id="claimFormLabel">
+                            <?= $isHibah ? 'Ajukan Klaim Hibah' : 'Ajukan Tukar Barang' ?>
+                        </h3>
+                        <div class="text-muted text-truncate" style="font-size: 0.74rem; max-width: 260px;">
+                            <?= esc($item['title']) ?>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body pt-2">
+                    <?php if (! $isHibah): ?>
+                        <div class="mb-3">
+                            <label for="barter_offer_title" class="form-label small fw-semibold">
+                                Barang yang Ditawarkan <span class="text-danger">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="barter_offer_title"
+                                name="barter_offer_title"
+                                value="<?= esc(old('barter_offer_title')) ?>"
+                                class="form-control rounded-3 <?= isset($claimErrors['barter_offer_title']) ? 'is-invalid' : '' ?>"
+                                placeholder="Contoh: Mouse Wireless Logitech M331"
+                                maxlength="150"
+                                required
+                            >
+                            <?php if (isset($claimErrors['barter_offer_title'])): ?>
+                                <div class="invalid-feedback"><?= esc($claimErrors['barter_offer_title']) ?></div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="barter_offer_photo" class="form-label small fw-semibold">
+                                Foto Barang Tawaran <span class="text-muted fw-normal">(opsional, disarankan)</span>
+                            </label>
+                            <input
+                                type="file"
+                                id="barter_offer_photo"
+                                name="barter_offer_photo"
+                                class="form-control form-control-sm rounded-3 <?= isset($claimErrors['barter_offer_photo']) ? 'is-invalid' : '' ?>"
+                                accept="image/jpeg,image/png,image/webp"
+                            >
+                            <?php if (isset($claimErrors['barter_offer_photo'])): ?>
+                                <div class="invalid-feedback"><?= esc($claimErrors['barter_offer_photo']) ?></div>
+                            <?php endif; ?>
+                            <img id="barterPhotoPreview" src="" alt="Pratinjau tawaran" class="img-fluid rounded-3 mt-2 d-none" style="max-height: 150px; object-fit: cover;">
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="mb-1">
+                        <label for="notes" class="form-label small fw-semibold">
+                            Pesan & Rencana Pengambilan <span class="text-danger">*</span>
+                        </label>
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            rows="3"
+                            class="form-control rounded-3 <?= isset($claimErrors['notes']) ? 'is-invalid' : '' ?>"
+                            placeholder="<?= $isHibah
+                                ? 'Contoh: Halo, saya butuh untuk keperluan kos. Bisa ambil besok sore sekitar jam 17.00 di area Tebet.'
+                                : 'Contoh: Kondisi mouse masih mulus dan berfungsi normal. Bisa ketemuan akhir pekan ini di sekitar Kemang.' ?>"
+                            required
+                        ><?= esc(old('notes')) ?></textarea>
+                        <?php if (isset($claimErrors['notes'])): ?>
+                            <div class="invalid-feedback"><?= esc($claimErrors['notes']) ?></div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn <?= $isHibah ? 'btn-success' : 'btn-warning text-dark' ?> btn-sm rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-send me-1"></i> Kirim Pengajuan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <!-- Modal Informasi Sementara sebelum Fase 4 (Transaksi Klaim/Tukar) -->
 <div class="modal fade" id="claimPreviewModal" tabindex="-1" aria-labelledby="claimPreviewLabel" aria-hidden="true">
@@ -213,5 +332,32 @@
     L.marker([itemLat, itemLng]).addTo(detailMap)
         .bindPopup('<strong><?= esc($item['area_name'], 'js') ?></strong>')
         .openPopup();
+
+        // Pratinjau foto tawaran tukar
+    const barterPhotoInput = document.getElementById('barter_offer_photo');
+    const barterPhotoPreview = document.getElementById('barterPhotoPreview');
+    if (barterPhotoInput && barterPhotoPreview) {
+        barterPhotoInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) {
+                barterPhotoPreview.classList.add('d-none');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                barterPhotoPreview.src = ev.target.result;
+                barterPhotoPreview.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Buka ulang modal otomatis jika validasi form gagal
+    <?php if (! empty($claimErrors)): ?>
+    const claimModalEl = document.getElementById('claimFormModal');
+    if (claimModalEl && typeof bootstrap !== 'undefined') {
+        new bootstrap.Modal(claimModalEl).show();
+    }
+    <?php endif; ?>
 </script>
 <?= $this->endSection() ?>

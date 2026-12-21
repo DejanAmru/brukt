@@ -59,10 +59,13 @@
             </a>
         </div>
         <div class="col-4">
-            <div class="card border-0 shadow-sm rounded-4 py-2 px-1">
-                <div class="fw-bold text-success fs-5">0</div>
-                <div class="text-muted" style="font-size: 0.72rem;">Klaim Masuk</div>
-            </div>
+            <a href="<?= base_url('aktivitas?tab=masuk&status=pending') ?>" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 py-2 px-1">
+                    <div class="fw-bold text-success fs-5"><?= (int) ($incomingPending ?? 0) ?></div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Klaim Masuk</div>
+                </div>
+            </a>
+        </div>
         </div>
         <div class="col-4">
             <a href="<?= base_url('barang-saya?status=completed') ?>" class="text-decoration-none">

@@ -526,3 +526,41 @@ body {
     font-size: 1.6rem;
     flex-shrink: 0;
 }
+
+/* Halaman Aktivitas & Klaim */
+.claim-item-thumb {
+    width: 68px;
+    height: 68px;
+    border-radius: 0.75rem;
+    object-fit: cover;
+    background-color: var(--brukt-primary-soft);
+    flex-shrink: 0;
+}
+
+.claim-item-thumb-fallback {
+    width: 68px;
+    height: 68px;
+    border-radius: 0.75rem;
+    background-color: var(--brukt-primary-soft);
+    color: var(--brukt-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.barter-offer-box {
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 0.75rem;
+    padding: 0.6rem 0.75rem;
+}
+
+.barter-offer-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    flex-shrink: 0;
+}

@@ -59,3 +59,13 @@ $routes->get('barang/(:num)', 'ItemController::show/$1');
 // Halaman Peta & Jelajah Sekitar (publik)
 $routes->get('jelajahi', 'ExploreController::index');
 $routes->get('peta', 'ExploreController::index');
+
+// Aktivitas & Transaksi Klaim (wajib login)
+$routes->get('aktivitas', 'ClaimController::index', ['filter' => 'auth']);
+$routes->post('barang/(:num)/klaim', 'ClaimController::store/$1', ['filter' => 'auth']);
+
+$routes->group('klaim', ['filter' => 'auth'], static function ($routes) {
+    $routes->post('(:num)/terima', 'ClaimController::accept/$1');
+    $routes->post('(:num)/tolak', 'ClaimController::reject/$1');
+    $routes->post('(:num)/batal', 'ClaimController::cancel/$1');
+});

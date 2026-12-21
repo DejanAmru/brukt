@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\ItemModel;
+use App\Models\ClaimModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class ItemController extends BaseController
@@ -154,16 +155,31 @@ class ItemController extends BaseController
         }
 
         $currentUserId = (int) session()->get('user_id');
-        $isOwner       = session()->get('isLoggedIn') && $currentUserId === (int) $item['user_id'];
+        $isLoggedIn    = (bool) session()->get('isLoggedIn');
+        $isOwner       = $isLoggedIn && $currentUserId === (int) $item['user_id'];
 
         if ($item['status'] === 'removed' && ! $isOwner) {
             throw PageNotFoundException::forPageNotFound('Barang sudah tidak tersedia.');
         }
 
+        $claimModel         = new ClaimModel();
+        $existingClaim      = null;
+        $pendingClaimsCount = 0;
+
+        if ($isLoggedIn) {
+            if ($isOwner) {
+                $pendingClaimsCount = $claimModel->countPendingByItem($id);
+            } else {
+                $existingClaim = $claimModel->findActiveByUser($id, $currentUserId);
+            }
+        }
+
         return view('items/show', [
-            'title'   => $item['title'] . ' — Brukt',
-            'item'    => $item,
-            'isOwner' => $isOwner,
+            'title'              => $item['title'] . ' — Brukt',
+            'item'               => $item,
+            'isOwner'            => $isOwner,
+            'existingClaim'      => $existingClaim,
+            'pendingClaimsCount' => $pendingClaimsCount,
         ]);
     }
 
