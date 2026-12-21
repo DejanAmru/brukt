@@ -4,6 +4,9 @@ namespace App\Controllers;
 
 use App\Models\ClaimModel;
 use App\Models\ItemModel;
+use App\Libraries\PushNotificationService;
+use App\Models\TransactionModel;
+use App\Models\MeetupScheduleModel;
 
 class ClaimController extends BaseController
 {
@@ -155,6 +158,14 @@ class ClaimController extends BaseController
                 ->with('error', 'Pengajuan gagal dikirim. Silakan coba lagi.');
         }
 
+        (new PushNotificationService())->sendToUser(
+            (int) $item['user_id'],
+            $isTukar ? 'Penawaran Tukar Baru' : 'Klaim Hibah Baru',
+            'Ada pengajuan baru untuk "' . $item['title'] . '".',
+            'aktivitas?tab=masuk&status=pending',
+            'claim-' . $claimId
+        );
+
         return redirect()->to('/aktivitas?tab=keluar')
             ->with('success', $isTukar
                 ? 'Penawaran tukar berhasil dikirim! Tunggu persetujuan pemilik barang.'
@@ -209,6 +220,14 @@ class ClaimController extends BaseController
                 ->with('error', 'Gagal memproses persetujuan klaim. Silakan coba lagi.');
         }
 
+        (new PushNotificationService())->sendToUser(
+            (int) $claim['claimer_id'],
+            'Pengajuan Diterima!',
+            'Pemilik menyetujui pengajuan Anda untuk "' . $claim['item_title'] . '".',
+            'aktivitas?tab=keluar&status=accepted',
+            'claim-' . $claimId
+        );
+
         return redirect()->to('/aktivitas?tab=masuk')
             ->with('success', 'Pengajuan diterima! Status barang diubah menjadi Dipesan. Silakan koordinasi serah terima.');
     }
@@ -233,6 +252,14 @@ class ClaimController extends BaseController
 
         $this->claimModel->update($claimId, ['status' => 'rejected']);
 
+        (new PushNotificationService())->sendToUser(
+            (int) $claim['claimer_id'],
+            'Pengajuan Ditolak',
+            'Maaf, pengajuan Anda untuk "' . $claim['item_title'] . '" belum dapat diterima.',
+            'aktivitas?tab=keluar&status=rejected',
+            'claim-' . $claimId
+        );
+
         return redirect()->to('/aktivitas?tab=masuk')
             ->with('success', 'Pengajuan klaim telah ditolak.');
     }
@@ -255,7 +282,10 @@ class ClaimController extends BaseController
                 ->with('error', 'Pengajuan ini sudah tidak aktif.');
         }
 
-        if ($claim['status'] === 'accepted' && $claim['item_status'] === 'completed') {
+        $txModel  = new TransactionModel();
+        $existing = $txModel->findByClaimId($claimId);
+
+        if (($existing && ! empty($existing['completed_at'])) || ($claim['status'] === 'accepted' && $claim['item_status'] === 'completed')) {
             return redirect()->to('/aktivitas?tab=keluar')
                 ->with('error', 'Transaksi yang sudah selesai tidak dapat dibatalkan.');
         }
@@ -265,9 +295,14 @@ class ClaimController extends BaseController
 
         $this->claimModel->update($claimId, ['status' => 'cancelled']);
 
-        // Jika klaim yang dibatalkan sebelumnya sudah diterima, buka kembali ketersediaan barang
-        if ($claim['status'] === 'accepted' && $claim['item_status'] === 'reserved') {
-            $this->itemModel->update((int) $claim['item_id'], ['status' => 'available']);
+        if ($claim['status'] === 'accepted') {
+            if ($existing) {
+                $txModel->update((int) $existing['id'], ['status' => 'cancelled', 'completed_at' => null]);
+            }
+
+            if ($claim['item_status'] === 'reserved') {
+                $this->itemModel->update((int) $claim['item_id'], ['status' => 'available']);
+            }
         }
 
         $db->transComplete();
@@ -276,6 +311,14 @@ class ClaimController extends BaseController
             return redirect()->to('/aktivitas?tab=keluar')
                 ->with('error', 'Gagal membatalkan pengajuan. Silakan coba lagi.');
         }
+
+        (new PushNotificationService())->sendToUser(
+            (int) $claim['owner_id'],
+            'Pengajuan Dibatalkan',
+            'Pemohon membatalkan pengajuan untuk "' . $claim['item_title'] . '".',
+            'aktivitas?tab=masuk',
+            'claim-' . $claimId
+        );
 
         return redirect()->to('/aktivitas?tab=keluar')
             ->with('success', 'Pengajuan klaim telah dibatalkan.');

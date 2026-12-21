@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php
-    $initial = strtoupper(substr(trim((string) $user['name']), 0, 1));
+    $initial   = strtoupper(substr(trim((string) $user['name']), 0, 1));
     $hasAvatar = ! empty($user['avatar']) && is_file(FCPATH . $user['avatar']);
 ?>
 
@@ -66,7 +66,6 @@
                 </div>
             </a>
         </div>
-        </div>
         <div class="col-4">
             <a href="<?= base_url('barang-saya?status=completed') ?>" class="text-decoration-none">
                 <div class="card border-0 shadow-sm rounded-4 py-2 px-1">
@@ -92,6 +91,29 @@
             </span>
         </a>
 
+        <a href="<?= base_url('aktivitas') ?>" class="profile-menu-item border-bottom">
+            <span class="d-flex align-items-center gap-3 small fw-semibold">
+                <i class="bi bi-arrow-left-right text-success fs-5"></i>
+                Aktivitas Klaim
+            </span>
+            <span class="d-flex align-items-center gap-2">
+                <?php if ((int) ($incomingPending ?? 0) > 0): ?>
+                    <span class="badge bg-success text-white rounded-pill">
+                        <?= (int) $incomingPending ?> Baru
+                    </span>
+                <?php endif; ?>
+                <i class="bi bi-chevron-right text-muted small"></i>
+            </span>
+        </a>
+
+        <a href="<?= base_url('riwayat') ?>" class="profile-menu-item border-bottom">
+            <span class="d-flex align-items-center gap-3 small fw-semibold">
+                <i class="bi bi-clock-history text-success fs-5"></i>
+                Riwayat Transaksi
+            </span>
+            <i class="bi bi-chevron-right text-muted small"></i>
+        </a>
+
         <a href="<?= base_url('akun/edit') ?>" class="profile-menu-item border-bottom">
             <span class="d-flex align-items-center gap-3 small fw-semibold">
                 <i class="bi bi-person-gear text-success fs-5"></i>
@@ -108,7 +130,7 @@
             <i class="bi bi-chevron-right text-muted small"></i>
         </a>
 
-        <a href="<?= base_url('beranda') ?>" class="profile-menu-item">
+        <a href="<?= base_url('jelajahi') ?>" class="profile-menu-item">
             <span class="d-flex align-items-center gap-3 small fw-semibold">
                 <i class="bi bi-box-seam text-success fs-5"></i>
                 Jelajahi Barang Sekitar

@@ -35,9 +35,14 @@
 
 <div class="p-3">
     <!-- Header -->
-    <div class="mb-3">
-        <h1 class="h6 fw-bold mb-0">Aktivitas Klaim</h1>
-        <div class="text-muted" style="font-size: 0.74rem;">Kelola pengajuan hibah & tukar barang Anda</div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h6 fw-bold mb-0">Aktivitas Klaim</h1>
+            <div class="text-muted" style="font-size: 0.74rem;">Kelola pengajuan & serah terima barang</div>
+        </div>
+        <a href="<?= base_url('riwayat') ?>" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" style="font-size: 0.75rem;">
+            <i class="bi bi-clock-history me-1"></i>Riwayat
+        </a>
     </div>
 
     <!-- Flash Alert -->
@@ -219,24 +224,83 @@
                             </form>
                         </div>
                     <?php elseif ($claim['status'] === 'accepted'): ?>
+                        <?php
+                            $donorDone    = ! empty($claim['donor_confirmed_at']);
+                            $receiverDone = ! empty($claim['receiver_confirmed_at']);
+                            $isCompleted  = ! empty($claim['completed_at']) && ($claim['tx_status'] ?? '') === 'completed';
+                            $myConfirmed  = $activeTab === 'masuk' ? $donorDone : $receiverDone;
+                            $hasTx        = ! empty($claim['tx_id']);
+                        ?>
+                        <div class="handover-box mt-2">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold" style="font-size: 0.74rem;">
+                                    <i class="bi bi-shield-check text-success me-1"></i>Status Serah Terima
+                                </span>
+                                <?php if ($isCompleted): ?>
+                                    <span class="badge bg-success rounded-pill" style="font-size: 0.65rem;">Selesai</span>
+                                <?php else: ?>
+                                    <span class="badge bg-warning-subtle text-dark rounded-pill" style="font-size: 0.65rem;">Berlangsung</span>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2" style="font-size: 0.72rem;">
+                                <span class="<?= $donorDone ? 'text-success fw-semibold' : 'text-muted' ?>">
+                                    <i class="bi <?= $donorDone ? 'bi-check-circle-fill' : 'bi-circle' ?> me-1"></i>
+                                    Pemilik <?= $donorDone ? 'Sudah' : 'Belum' ?>
+                                </span>
+                                <span class="<?= $receiverDone ? 'text-success fw-semibold' : 'text-muted' ?>">
+                                    <i class="bi <?= $receiverDone ? 'bi-check-circle-fill' : 'bi-circle' ?> me-1"></i>
+                                    Penerima <?= $receiverDone ? 'Sudah' : 'Belum' ?>
+                                </span>
+                            </div>
+                        </div>
+
                         <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top align-items-center justify-content-between">
-                            <?php if ($waUrl): ?>
-                                <a href="<?= esc($waUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm rounded-pill px-3 fw-semibold">
-                                    <i class="bi bi-whatsapp me-1"></i> Hubungi <?= $activeTab === 'masuk' ? 'Pemohon' : 'Pemilik' ?>
+                            <?php if ($isCompleted && $hasTx): ?>
+                                <a href="<?= base_url('riwayat/' . $claim['tx_id']) ?>" class="btn btn-outline-success btn-sm w-100 rounded-pill fw-semibold">
+                                    <i class="bi bi-receipt me-1"></i> Lihat Bukti Serah Terima
                                 </a>
                             <?php else: ?>
-                                <span class="text-muted" style="font-size: 0.72rem;">
-                                    <i class="bi bi-info-circle me-1"></i>Nomor WhatsApp belum dilengkapi.
-                                </span>
-                            <?php endif; ?>
+                                <div class="d-flex flex-wrap gap-2 w-100">
+                                    <?php if (! $myConfirmed): ?>
+                                        <button
+                                            type="button"
+                                            class="btn btn-success btn-sm rounded-pill flex-fill fw-semibold"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#confirmHandoverModal"
+                                            data-confirm-url="<?= esc(base_url('klaim/' . $claim['id'] . '/konfirmasi')) ?>"
+                                            data-item-title="<?= esc($claim['item_title']) ?>"
+                                        >
+                                            <i class="bi bi-check2-circle me-1"></i> Konfirmasi Serah Terima
+                                        </button>
+                                    <?php else: ?>
+                                        <a href="<?= $hasTx ? base_url('riwayat/' . $claim['tx_id']) : '#' ?>"
+                                           class="btn btn-outline-success btn-sm rounded-pill flex-fill fw-semibold">
+                                            <i class="bi bi-hourglass-split me-1"></i> Menunggu Pihak Lain
+                                        </a>
+                                    <?php endif; ?>
 
-                            <?php if ($activeTab === 'keluar' && $claim['item_status'] === 'reserved'): ?>
-                                <form action="<?= base_url('klaim/' . $claim['id'] . '/batal') ?>" method="post">
-                                    <?= csrf_field() ?>
-                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3" style="font-size: 0.74rem;">
-                                        Batalkan
+                                    <?php if ($waUrl): ?>
+                                        <a href="<?= esc($waUrl) ?>" target="_blank" rel="noopener noreferrer"
+                                        class="btn btn-outline-success btn-sm rounded-pill px-3"
+                                        aria-label="Hubungi via WhatsApp">
+                                            <i class="bi bi-whatsapp"></i>
+                                        </a>
+                                    <?php endif; ?>
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-danger btn-sm rounded-pill px-2"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#cancelHandoverModal"
+                                        data-cancel-url="<?= esc(base_url('klaim/' . $claim['id'] . '/batalkan-serah-terima')) ?>"
+                                        data-item-title="<?= esc($claim['item_title']) ?>"
+                                        title="Batalkan serah terima"
+                                        aria-label="Batalkan serah terima"
+                                    >
+                                        <i class="bi bi-x-lg"></i>
                                     </button>
-                                </form>
+                                </div>
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
@@ -245,4 +309,69 @@
         </div>
     <?php endif; ?>
 </div>
+<!-- Modal Konfirmasi Serah Terima -->
+<div class="modal fade" id="confirmHandoverModal" tabindex="-1" aria-labelledby="confirmHandoverLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0 pb-0">
+                <h3 class="modal-title h6 fw-bold" id="confirmHandoverLabel">Konfirmasi Serah Terima?</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body small text-muted">
+                Pastikan barang <strong id="confirmHandoverTitle" class="text-dark"></strong> sudah benar-benar diserahkan atau diterima secara langsung. Status barang akan berubah menjadi <strong>Tersalurkan</strong> setelah kedua pihak mengonfirmasi.
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Belum</button>
+                <form id="confirmHandoverForm" method="post" action="">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-4 fw-semibold">Ya, Sudah Serah Terima</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Batalkan Serah Terima -->
+<div class="modal fade" id="cancelHandoverModal" tabindex="-1" aria-labelledby="cancelHandoverLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0 pb-0">
+                <h3 class="modal-title h6 fw-bold" id="cancelHandoverLabel">Batalkan Serah Terima?</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body small text-muted">
+                Serah terima untuk <strong id="cancelHandoverTitle" class="text-dark"></strong> akan dibatalkan dan barang kembali tersedia di katalog publik.
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Kembali</button>
+                <form id="cancelHandoverForm" method="post" action="">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3">Ya, Batalkan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+    const confirmModal = document.getElementById('confirmHandoverModal');
+    if (confirmModal) {
+        confirmModal.addEventListener('show.bs.modal', function (event) {
+            const btn = event.relatedTarget;
+            confirmModal.querySelector('#confirmHandoverForm').setAttribute('action', btn.getAttribute('data-confirm-url'));
+            confirmModal.querySelector('#confirmHandoverTitle').textContent = btn.getAttribute('data-item-title');
+        });
+    }
+
+    const cancelModal = document.getElementById('cancelHandoverModal');
+    if (cancelModal) {
+        cancelModal.addEventListener('show.bs.modal', function (event) {
+            const btn = event.relatedTarget;
+            cancelModal.querySelector('#cancelHandoverForm').setAttribute('action', btn.getAttribute('data-cancel-url'));
+            cancelModal.querySelector('#cancelHandoverTitle').textContent = btn.getAttribute('data-item-title');
+        });
+    }
+</script>
 <?= $this->endSection() ?>

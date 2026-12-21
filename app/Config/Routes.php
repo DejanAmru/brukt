@@ -69,3 +69,24 @@ $routes->group('klaim', ['filter' => 'auth'], static function ($routes) {
     $routes->post('(:num)/tolak', 'ClaimController::reject/$1');
     $routes->post('(:num)/batal', 'ClaimController::cancel/$1');
 });
+
+// Konfirmasi Serah Terima & Riwayat Transaksi (wajib login)
+$routes->post('klaim/(:num)/konfirmasi', 'TransactionController::confirm/$1', ['filter' => 'auth']);
+$routes->post('klaim/(:num)/batalkan-serah-terima', 'TransactionController::cancelAccepted/$1', ['filter' => 'auth']);
+
+$routes->group('riwayat', ['filter' => 'auth'], static function ($routes) {
+    $routes->get('/', 'TransactionController::index');
+    $routes->get('(:num)', 'TransactionController::show/$1');
+});
+
+// Web Push Notification (wajib login)
+$routes->group('push', ['filter' => 'auth'], static function ($routes) {
+    $routes->get('status', 'PushController::status');
+    $routes->post('subscribe', 'PushController::subscribe');
+    $routes->post('unsubscribe', 'PushController::unsubscribe');
+    $routes->post('test', 'PushController::test');
+});
+
+$routes->get('klaim/(:num)/jadwal', 'MeetupController::form/$1', ['filter' => 'auth']);
+$routes->post('klaim/(:num)/jadwal', 'MeetupController::save/$1', ['filter' => 'auth']);
+$routes->post('klaim/(:num)/jadwal/konfirmasi', 'MeetupController::confirm/$1', ['filter' => 'auth']);

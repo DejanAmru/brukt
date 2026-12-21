@@ -15,6 +15,15 @@ $segment = $uri->getTotalSegments() > 0 ? $uri->getSegment(1) : '';
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap-icons.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/brukt.css') ?>">
 
+    <link rel="manifest" href="<?= base_url('manifest.json') ?>">
+    <meta name="theme-color" content="#198754">
+    <meta name="app-base-url" content="<?= rtrim(base_url(), '/') ?>">
+    <meta name="sw-url" content="<?= base_url('sw.js') ?>">
+    <meta name="user-logged-in" content="<?= session()->get('isLoggedIn') ? '1' : '0' ?>">
+    <meta name="vapid-public-key" content="<?= esc(trim((string) env('VAPID_PUBLIC_KEY', ''))) ?>">
+    <meta name="csrf-token" content="<?= csrf_hash() ?>">
+    <meta name="csrf-header" content="<?= csrf_header() ?>">
+
     <?= $this->renderSection('styles') ?>
 </head>
 <body>
@@ -32,9 +41,16 @@ $segment = $uri->getTotalSegments() > 0 ? $uri->getSegment(1) : '';
             <span id="network-badge" class="badge rounded-pill bg-success-subtle text-success border border-success-subtle small">
                 <i class="bi bi-wifi"></i> Online
             </span>
-            <a href="<?= base_url('notifikasi') ?>" class="btn btn-light btn-sm rounded-circle position-relative" aria-label="Notifikasi">
-                <i class="bi bi-bell"></i>
-            </a>
+            <button
+    type="button"
+    class="btn btn-light btn-sm rounded-circle position-relative"
+    data-bs-toggle="modal"
+    data-bs-target="#notifModal"
+    aria-label="Pengaturan notifikasi"
+>
+    <i class="bi bi-bell"></i>
+    <span id="notifActiveDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle d-none"></span>
+</button>
         </div>
     </header>
 
@@ -82,6 +98,52 @@ $segment = $uri->getTotalSegments() > 0 ? $uri->getSegment(1) : '';
     </nav>
 </div>
 
+<!-- Modal Pengaturan Push Notification -->
+<div class="modal fade" id="notifModal" tabindex="-1" aria-labelledby="notifModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h6 fw-bold mb-0" id="notifModalLabel">
+                    <i class="bi bi-bell text-success me-1"></i> Notifikasi Perangkat
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <?php if (! session()->get('isLoggedIn')): ?>
+                    <p class="small text-muted mb-3">
+                        Masuk terlebih dahulu untuk mengaktifkan notifikasi klaim hibah, tukar barang, dan serah terima.
+                    </p>
+                    <a href="<?= base_url('masuk') ?>" class="btn btn-success btn-sm w-100 rounded-pill fw-semibold">
+                        Masuk Sekarang
+                    </a>
+                <?php else: ?>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-semibold">Status di browser ini</span>
+                        <span id="notifStatusBadge" class="badge rounded-pill bg-secondary-subtle text-secondary">Memeriksa...</span>
+                    </div>
+                    <p id="notifStatusText" class="small text-muted mb-3">Memeriksa dukungan notifikasi perangkat...</p>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" id="btnEnablePush" class="btn btn-success btn-sm rounded-pill py-2 fw-semibold d-none">
+                            <i class="bi bi-bell-fill me-1"></i> Aktifkan Notifikasi
+                        </button>
+                        <button type="button" id="btnTestPush" class="btn btn-outline-success btn-sm rounded-pill py-2 fw-semibold d-none">
+                            <i class="bi bi-send me-1"></i> Kirim Notifikasi Tes
+                        </button>
+                        <button type="button" id="btnDisablePush" class="btn btn-outline-danger btn-sm rounded-pill py-2 d-none">
+                            Nonaktifkan di Perangkat Ini
+                        </button>
+                    </div>
+
+                    <div id="notifFeedback" class="d-none"></div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="<?= base_url('assets/js/push-notifications.js') ?>" defer></script>
+
 <!-- Bootstrap JS Bundle -->
 <script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
 
@@ -107,4 +169,4 @@ $segment = $uri->getTotalSegments() > 0 ? $uri->getSegment(1) : '';
 
 <?= $this->renderSection('scripts') ?>
 </body>
-</html>
+</html> 
