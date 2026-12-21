@@ -6,6 +6,7 @@ use App\Models\ClaimModel;
 use App\Models\ItemModel;
 use App\Libraries\PushNotificationService;
 use App\Models\TransactionModel;
+use App\Models\MessageModel;
 use App\Models\MeetupScheduleModel;
 
 class ClaimController extends BaseController
@@ -43,6 +44,7 @@ class ClaimController extends BaseController
 
         $claimIds  = array_map(static fn ($c) => (int) $c['id'], $claims);
         $meetupMap = (new MeetupScheduleModel())->getMapByClaimIds($claimIds);
+        $unreadChatMap = (new MessageModel())->getUnreadMapByClaimIds($claimIds, $userId);
 
         return view('claims/index', [
             'title'           => 'Aktivitas Klaim — Brukt',
@@ -50,6 +52,7 @@ class ClaimController extends BaseController
             'activeStatus'    => $status,
             'claims'          => $claims,
             'meetupMap'       => $meetupMap,
+            'unreadChatMap'   => $unreadChatMap,
             'incomingPending' => $incomingPending,
         ]);
     }

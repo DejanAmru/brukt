@@ -98,6 +98,16 @@ $segment = $uri->getTotalSegments() > 0 ? $uri->getSegment(1) : '';
     </nav>
 </div>
 
+<?php if (session()->get('isLoggedIn') && session()->get('user_role') === 'admin'): ?>
+    <a href="<?= base_url('admin') ?>"
+       class="btn btn-outline-success btn-sm rounded-pill px-2 py-0 d-inline-flex align-items-center gap-1 fw-semibold"
+       style="font-size: 0.72rem;"
+       aria-label="Panel Admin">
+        <i class="bi bi-shield-lock"></i>
+        Admin
+    </a>
+<?php endif; ?>
+
 <!-- Modal Pengaturan Push Notification -->
 <div class="modal fade" id="notifModal" tabindex="-1" aria-labelledby="notifModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

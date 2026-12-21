@@ -76,6 +76,23 @@
         </div>
     </div>
 
+    <?php if (! empty($isAdmin)): ?>
+            <a href="<?= base_url('admin') ?>" class="profile-menu-item border-bottom bg-success-subtle bg-opacity-25">
+                <span class="d-flex align-items-center gap-3 small fw-bold text-success">
+                    <i class="bi bi-shield-lock fs-5"></i>
+                    Panel Admin
+                </span>
+                <span class="d-flex align-items-center gap-2">
+                    <?php if ((int) ($openReportsCount ?? 0) > 0): ?>
+                        <span class="badge bg-danger text-white rounded-pill">
+                            <?= (int) $openReportsCount ?>
+                        </span>
+                    <?php endif; ?>
+                    <i class="bi bi-chevron-right text-success small"></i>
+                </span>
+            </a>
+        <?php endif; ?>
+
     <!-- Menu Pengaturan Akun -->
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-3">
         <a href="<?= base_url('barang-saya') ?>" class="profile-menu-item border-bottom">
@@ -106,12 +123,35 @@
             </span>
         </a>
 
+        <a href="<?= base_url('obrolan') ?>" class="profile-menu-item border-bottom">
+            <span class="d-flex align-items-center gap-3 small fw-semibold">
+                <i class="bi bi-chat-dots text-success fs-5"></i>
+                Obrolan
+            </span>
+            <i class="bi bi-chevron-right text-muted small"></i>
+        </a>
+
         <a href="<?= base_url('riwayat') ?>" class="profile-menu-item border-bottom">
             <span class="d-flex align-items-center gap-3 small fw-semibold">
                 <i class="bi bi-clock-history text-success fs-5"></i>
                 Riwayat Transaksi
             </span>
             <i class="bi bi-chevron-right text-muted small"></i>
+        </a>
+
+        <a href="<?= base_url('ulasan') ?>" class="profile-menu-item border-bottom">
+            <span class="d-flex align-items-center gap-3 small fw-semibold">
+                <i class="bi bi-star text-success fs-5"></i>
+                Ulasan & Rating
+            </span>
+            <span class="d-flex align-items-center gap-2">
+                <?php if ((int) ($ratingSummary['count'] ?? 0) > 0): ?>
+                    <span class="badge bg-warning-subtle text-dark rounded-pill">
+                        <i class="bi bi-star-fill text-warning me-1"></i><?= esc(number_format((float) $ratingSummary['average'], 1)) ?>
+                    </span>
+                <?php endif; ?>
+                <i class="bi bi-chevron-right text-muted small"></i>
+            </span>
         </a>
 
         <a href="<?= base_url('akun/edit') ?>" class="profile-menu-item border-bottom">

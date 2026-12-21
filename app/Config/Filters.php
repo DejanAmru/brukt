@@ -33,6 +33,7 @@ class Filters extends BaseFilters
         'cors'          => Cors::class,
         'auth'  => \App\Filters\AuthFilter::class,
         'guest' => \App\Filters\GuestFilter::class,
+        'admin' => \App\Filters\AdminFilter::class,
         'forcehttps'    => ForceHTTPS::class,
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,

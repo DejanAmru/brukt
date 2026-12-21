@@ -24,11 +24,23 @@ class ProfileController extends BaseController
 
         $itemModel  = new ItemModel();
         $claimModel = new ClaimModel();
+        $userId = (int) session()->get('user_id');
+        $db     = \Config\Database::connect();
+        $row    = $db->table('users')->select('role')->where('id', $userId)->get()->getRowArray();
+        $isAdmin = ($row['role'] ?? 'user') === 'admin';
+        session()->set('user_role', $row['role'] ?? 'user');
+
+        $openReportsCount = $isAdmin
+            ? (int) $db->table('reports')->where('status', 'open')->countAllResults()
+            : 0;
 
         return view('profile/index', [
             'title'           => 'Akun Saya — Brukt',
             'user'            => $user,
             'stats'           => $itemModel->getOwnerStats((int) $user['id']),
+            'isAdmin'          => $isAdmin,
+            'openReportsCount' => $openReportsCount,
+            'ratingSummary' => (new \App\Models\ReviewModel())->getUserRatingSummary((int) session()->get('user_id')),
             'incomingPending' => $claimModel->countPendingIncoming((int) $user['id']),
         ]);
     }

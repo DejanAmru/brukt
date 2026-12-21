@@ -6,6 +6,7 @@ use App\Models\ClaimModel;
 use App\Libraries\PushNotificationService;
 use App\Models\ItemModel;
 use App\Models\TransactionModel;
+use App\Models\ReviewModel;
 use App\Models\MeetupScheduleModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -54,12 +55,18 @@ class TransactionController extends BaseController
         if (! $tx) {
             throw PageNotFoundException::forPageNotFound('Data transaksi tidak ditemukan.');
         }
-        
+
+        $reviewModel    = new ReviewModel();
+        $pair           = $reviewModel->getPairForTransaction($id);
+        $counterpartyId = (int) $tx['donor_id'] === $userId ? (int) $tx['receiver_id'] : (int) $tx['donor_id'];
+
         return view('transactions/show', [
-            'title'   => 'Detail Serah Terima — Brukt',
-            'tx'      => $tx,
-            'meetup'  => (new MeetupScheduleModel())->findByClaimId((int) $tx['claim_id']),
-            'isDonor' => (int) $tx['donor_id'] === $userId,
+            'title'       => 'Detail Serah Terima — Brukt',
+            'tx'          => $tx,
+            'meetup'      => (new MeetupScheduleModel())->findByClaimId((int) $tx['claim_id']),
+            'isDonor'     => (int) $tx['donor_id'] === $userId,
+            'myReview'    => $pair[$userId] ?? null,
+            'theirReview' => $pair[$counterpartyId] ?? null,
         ]);
     }
 

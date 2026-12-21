@@ -14,6 +14,11 @@
 
     $counterpartName  = $isDonor ? ($tx['receiver_name'] ?? 'Penerima') : ($tx['donor_name'] ?? 'Pemilik');
     $counterpartPhone = $isDonor ? ($tx['receiver_phone'] ?? null) : ($tx['donor_phone'] ?? null);
+    $counterpartyId   = $isDonor ? (int) $tx['receiver_id'] : (int) $tx['donor_id'];
+    $counterpartyRole = $isDonor ? 'penerima' : 'pemilik barang';
+
+    $myRev    = $myReview ?? null;
+    $theirRev = $theirReview ?? null;
 
     $waUrl = null;
     if (! $isCancelled && ! $isCompleted && $counterpartPhone) {
@@ -26,35 +31,6 @@
         }
     }
 ?>
-
-<?php if (! empty($meetup)): ?>
-    <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-            <h2 class="h6 fw-bold mb-0">
-                <i class="bi bi-calendar-event text-success me-1"></i> Jadwal & Titik Temu
-            </h2>
-            <span class="badge rounded-pill <?= $meetup['status'] === 'confirmed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark' ?>" style="font-size: 0.68rem;">
-                <?= $meetup['status'] === 'confirmed' ? 'Terkonfirmasi' : ($meetup['status'] === 'rescheduled' ? 'Dijadwalkan Ulang' : 'Menunggu Konfirmasi') ?>
-            </span>
-        </div>
-        <div class="fw-semibold small"><?= esc($meetup['meeting_point_name']) ?></div>
-        <div class="text-muted small">
-            <i class="bi bi-clock me-1"></i><?= esc(date('d M Y, H:i', strtotime($meetup['scheduled_at']))) ?>
-        </div>
-        <?php if (! empty($meetup['meeting_point_address'])): ?>
-            <div class="text-muted small mt-1">
-                <i class="bi bi-geo-alt me-1"></i><?= esc($meetup['meeting_point_address']) ?>
-            </div>
-        <?php endif; ?>
-        <?php if ($meetup['latitude'] !== null && $meetup['longitude'] !== null): ?>
-            <a href="<?= esc('https://www.google.com/maps?q=' . $meetup['latitude'] . ',' . $meetup['longitude']) ?>"
-               target="_blank" rel="noopener noreferrer"
-               class="btn btn-outline-success btn-sm rounded-pill mt-2 align-self-start px-3">
-                <i class="bi bi-map me-1"></i> Buka di Google Maps
-            </a>
-        <?php endif; ?>
-    </div>
-<?php endif; ?>
 
 <div class="p-3">
     <!-- Navigasi Atas -->
@@ -225,9 +201,39 @@
         </div>
     </div>
 
+    <!-- Jadwal & Titik Temu -->
+    <?php if (! empty($meetup)): ?>
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-calendar-event text-success me-1"></i> Jadwal & Titik Temu
+                </h2>
+                <span class="badge rounded-pill <?= $meetup['status'] === 'confirmed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark' ?>" style="font-size: 0.68rem;">
+                    <?= $meetup['status'] === 'confirmed' ? 'Terkonfirmasi' : ($meetup['status'] === 'rescheduled' ? 'Dijadwalkan Ulang' : 'Menunggu Konfirmasi') ?>
+                </span>
+            </div>
+            <div class="fw-semibold small"><?= esc($meetup['meeting_point_name']) ?></div>
+            <div class="text-muted small">
+                <i class="bi bi-clock me-1"></i><?= esc(date('d M Y, H:i', strtotime($meetup['scheduled_at']))) ?>
+            </div>
+            <?php if (! empty($meetup['meeting_point_address'])): ?>
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-geo-alt me-1"></i><?= esc($meetup['meeting_point_address']) ?>
+                </div>
+            <?php endif; ?>
+            <?php if ($meetup['latitude'] !== null && $meetup['longitude'] !== null): ?>
+                <a href="<?= esc('https://www.google.com/maps?q=' . $meetup['latitude'] . ',' . $meetup['longitude']) ?>"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn btn-outline-success btn-sm rounded-pill mt-2 align-self-start px-3">
+                    <i class="bi bi-map me-1"></i> Buka di Google Maps
+                </a>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
     <!-- Panel Aksi jika Masih Berlangsung -->
     <?php if (! $isCompleted && ! $isCancelled): ?>
-        <div class="card border-0 shadow-sm rounded-4 p-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
             <div class="d-grid gap-2">
                 <?php if (! $myConfirmed): ?>
                     <form action="<?= base_url('klaim/' . $tx['claim_id'] . '/konfirmasi') ?>" method="post">
@@ -252,19 +258,77 @@
                 </form>
             </div>
         </div>
-
-        <?php
-    $counterpartyId   = $isDonor ? (int) $tx['receiver_id'] : (int) $tx['donor_id'];
-    $counterpartyRole = $isDonor ? 'penerima' : 'pemilik barang';
-?>
-<div class="text-center mt-2 mb-3">
-    <a href="<?= esc(base_url('laporan/pengguna/' . $counterpartyId)) ?>"
-       class="btn btn-link btn-sm text-danger text-decoration-none"
-       style="font-size: 0.76rem;">
-        <i class="bi bi-flag me-1"></i>Laporkan <?= esc($counterpartyRole) ?> ini
-    </a>
-</div>
-
     <?php endif; ?>
+
+    <!-- Ulasan & Rating (tampil setelah transaksi selesai) -->
+    <?php if ($tx['status'] === 'completed' && ! empty($tx['completed_at'])): ?>
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-star-fill text-warning me-1"></i> Ulasan & Rating
+                </h2>
+                <?php if (! empty($myRev)): ?>
+                    <span class="badge bg-success-subtle text-success rounded-pill" style="font-size: 0.66rem;">
+                        Sudah Diulas
+                    </span>
+                <?php endif; ?>
+            </div>
+
+            <?php if (empty($myRev)): ?>
+                <p class="text-muted small mb-2">
+                    Transaksi sudah selesai. Bagikan pengalaman Anda untuk membantu anggota Brukt lainnya.
+                </p>
+                <a href="<?= esc(base_url('riwayat/' . $tx['id'] . '/ulasan')) ?>"
+                   class="btn btn-success btn-sm rounded-pill w-100 fw-semibold py-2">
+                    <i class="bi bi-star me-1"></i> Beri Ulasan & Rating
+                </a>
+            <?php else: ?>
+                <div class="bg-light border rounded-3 p-2 mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold" style="font-size: 0.74rem;">Ulasan Anda</span>
+                        <span class="text-warning" style="font-size: 0.72rem;">
+                            <?php for ($s = 1; $s <= 5; $s++): ?>
+                                <i class="bi <?= $s <= (int) $myRev['rating'] ? 'bi-star-fill' : 'bi-star text-muted opacity-50' ?>"></i>
+                            <?php endfor; ?>
+                        </span>
+                    </div>
+                    <?php if (! empty($myRev['comment'])): ?>
+                        <div class="text-secondary" style="font-size: 0.76rem;">
+                            <?= nl2br(esc($myRev['comment'])) ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if (! empty($theirRev)): ?>
+                <div class="bg-light border rounded-3 p-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold" style="font-size: 0.74rem;">
+                            Ulasan dari <?= esc($theirRev['reviewer_name'] ?? 'Lawan Transaksi') ?>
+                        </span>
+                        <span class="text-warning" style="font-size: 0.72rem;">
+                            <?php for ($s = 1; $s <= 5; $s++): ?>
+                                <i class="bi <?= $s <= (int) $theirRev['rating'] ? 'bi-star-fill' : 'bi-star text-muted opacity-50' ?>"></i>
+                            <?php endfor; ?>
+                        </span>
+                    </div>
+                    <?php if (! empty($theirRev['comment'])): ?>
+                        <div class="text-secondary" style="font-size: 0.76rem;">
+                            <?= nl2br(esc($theirRev['comment'])) ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
+    <!-- Tautan Laporkan Lawan Transaksi -->
+    <div class="text-center mt-2 mb-3">
+        <a href="<?= esc(base_url('laporan/pengguna/' . $counterpartyId)) ?>"
+           class="btn btn-link btn-sm text-danger text-decoration-none"
+           style="font-size: 0.76rem;">
+            <i class="bi bi-flag me-1"></i>Laporkan <?= esc($counterpartyRole) ?> ini
+        </a>
+    </div>
 </div>
 <?= $this->endSection() ?>

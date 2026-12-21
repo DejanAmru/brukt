@@ -106,3 +106,22 @@ $routes->get('obrolan', 'ChatController::index', ['filter' => 'auth']);
 $routes->get('klaim/(:num)/obrolan', 'ChatController::room/$1', ['filter' => 'auth']);
 $routes->get('klaim/(:num)/obrolan/pesan', 'ChatController::messages/$1', ['filter' => 'auth']);
 $routes->post('klaim/(:num)/obrolan/kirim', 'ChatController::send/$1', ['filter' => 'auth']);
+
+// Ulasan & Rating
+$routes->get('ulasan/pengguna/(:num)', 'ReviewController::user/$1');
+$routes->get('ulasan', 'ReviewController::index', ['filter' => 'auth']);
+$routes->get('riwayat/(:num)/ulasan', 'ReviewController::create/$1', ['filter' => 'auth']);
+$routes->post('riwayat/(:num)/ulasan', 'ReviewController::store/$1', ['filter' => 'auth']);
+
+// Panel Admin (wajib login & role admin)
+$routes->group('admin', ['filter' => 'admin'], static function ($routes) {
+    $routes->get('/', 'AdminController::dashboard');
+    $routes->get('laporan', 'AdminController::reports');
+    $routes->post('laporan/(:num)/status', 'AdminController::updateReportStatus/$1');
+    $routes->get('barang', 'AdminController::items');
+    $routes->post('barang/(:num)/status', 'AdminController::updateItemStatus/$1');
+    $routes->get('pengguna', 'AdminController::users');
+    $routes->post('pengguna/(:num)/role', 'AdminController::updateUserRole/$1');
+    $routes->post('pengguna/(:num)/status', 'AdminController::toggleUserStatus/$1');
+    $routes->get('transaksi', 'AdminController::transactions');
+});

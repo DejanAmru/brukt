@@ -54,6 +54,12 @@ class AuthController extends BaseController
                 ->with('error', 'Email atau kata sandi tidak cocok.');
         }
 
+        if (isset($user['is_active']) && (int) $user['is_active'] !== 1) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Akun Anda sedang dinonaktifkan oleh admin.');
+        }
+
         $redirectUrl = session()->get('redirect_url');
         $target = ($redirectUrl && str_starts_with($redirectUrl, base_url()))
             ? $redirectUrl
@@ -134,6 +140,7 @@ class AuthController extends BaseController
             'id'    => $userId,
             'name'  => $name,
             'email' => $email,
+            'role'  => 'user',
         ]);
 
         return redirect()->to('/beranda')
@@ -142,7 +149,7 @@ class AuthController extends BaseController
 
     public function logout()
     {
-        session()->remove(['user_id', 'user_name', 'user_email', 'isLoggedIn', 'redirect_url']);
+        session()->remove(['user_id', 'user_name', 'user_email', 'user_role', 'isLoggedIn', 'redirect_url']);
         session()->regenerate(true);
 
         return redirect()->to('/masuk')
@@ -156,6 +163,7 @@ class AuthController extends BaseController
             'user_id'    => $user['id'],
             'user_name'  => $user['name'],
             'user_email' => $user['email'],
+            'user_role'  => $user['role'] ?? 'user',
             'isLoggedIn' => true,
         ]);
     }

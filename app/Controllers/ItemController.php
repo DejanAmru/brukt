@@ -178,6 +178,7 @@ class ItemController extends BaseController
             'title'              => $item['title'] . ' — Brukt',
             'item'               => $item,
             'isOwner'            => $isOwner,
+            'ownerRating'        => (new \App\Models\ReviewModel())->getUserRatingSummary((int) $item['user_id']),
             'existingClaim'      => $existingClaim,
             'pendingClaimsCount' => $pendingClaimsCount,
         ]);

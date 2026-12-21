@@ -79,6 +79,19 @@
         </a>
     </div>
 
+    <?php $unreadChat = (int) ($unreadChatMap[(int) $claim['id']] ?? 0); ?>
+<a href="<?= esc(base_url('klaim/' . $claim['id'] . '/obrolan')) ?>"
+   class="btn btn-outline-success btn-sm rounded-pill py-0 px-2 fw-semibold d-inline-flex align-items-center gap-1"
+   style="font-size: 0.72rem;">
+    <i class="bi bi-chat-dots"></i>
+    Obrolan
+    <?php if ($unreadChat > 0): ?>
+        <span class="badge bg-danger text-white rounded-pill" style="font-size: 0.6rem;">
+            <?= $unreadChat ?>
+        </span>
+    <?php endif; ?>
+</a>
+
     <!-- Filter Status -->
     <div class="chip-scroll mb-3">
         <a href="<?= esc($buildTabUrl($activeTab, '')) ?>" class="chip-item <?= $activeStatus === '' ? 'active' : '' ?>">
