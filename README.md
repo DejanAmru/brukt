@@ -18,8 +18,7 @@
 
 <p>
   <a href="#tentang-proyek">Tentang</a> •
-  <a href="#fitur-utama">Fitur</a> •
-  <a href="#tangkapan-layar">Tangkapan Layar</a> •
+  <a href="#fitur-utama">Fitur</a> • •
   <a href="#tech-stack">Tech Stack</a> •
   <a href="#keamanan--arsitektur-pwa">Keamanan & PWA</a> •
   <a href="#panduan-instalasi-lokal">Instalasi</a> •
@@ -57,19 +56,6 @@ Selain berjalan mulus di desktop, Brukt dioptimalkan sebagai **Progressive Web A
 - **Manajemen Pengguna** — Pengaturan peran (*role*) dan status aktif/nonaktif akun (`is_active`).
 - **Pemantauan Transaksi** — Tinjauan riwayat dan status transaksi yang berjalan di sistem.
 
----
-
-## Tangkapan Layar
-
-> *Ganti path gambar di bawah dengan tangkapan layar asli proyek Anda (misalnya disimpan di folder `docs/screenshots/`).*
-
-| Beranda / Katalog (Desktop) | Tampilan Mobile / PWA Terinstal |
-| :---: | :---: |
-| <img src="docs/screenshots/beranda-desktop.png" alt="Beranda Desktop Brukt" width="100%" /> | <img src="docs/screenshots/mobile-pwa.png" alt="Tampilan Mobile PWA Brukt" width="55%" /> |
-
-| Obrolan & Transaksi | Panel Admin Dashboard |
-| :---: | :---: |
-| <img src="docs/screenshots/chat-transaksi.png" alt="Obrolan dan Transaksi" width="100%" /> | <img src="docs/screenshots/admin-dashboard.png" alt="Dashboard Admin Brukt" width="100%" /> |
 
 ---
 
@@ -207,14 +193,13 @@ Beberapa kendala nyata selama pengembangan yang berhasil diselesaikan:
 
 ---
 
-## Lisensi
 
-Proyek ini dibuat untuk keperluan pembelajaran dan portofolio. *(Tambahkan lisensi pilihan Anda, misalnya MIT License, di file `LICENSE`.)*
+Proyek ini dibuat untuk keperluan pembelajaran dan portofolio. 
 
 ## Kontak
 
-Dibuat oleh **Nama Anda**
+Dibuat oleh **Dejan Amru**
 
-- GitHub: [@username](https://github.com/username)
-- LinkedIn: [Profil LinkedIn Anda](https://linkedin.com/in/username)
-- Email: emailanda@contoh.com
+- GitHub: [@username](https://github.com/DejanAmru)
+- LinkedIn: [Profil LinkedIn Anda](https://linkedin.com/in/dejanamru)
+- Email: dejanbodo5@gmail.com
