@@ -12,8 +12,8 @@ self.addEventListener('push', function (event) {
         body: 'Ada pembaruan baru terkait aktivitas Anda.',
         url: '/aktivitas',
         tag: 'brukt-notif',
-        icon: '/assets/icons/brukt-icon.svg',
-        badge: '/assets/icons/brukt-icon.svg'
+        icon: '/assets/icons/icon-192.png',
+        badge: '/assets/icons/icon-192.png'
     };
 
     if (event.data) {
