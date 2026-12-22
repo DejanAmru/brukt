@@ -200,6 +200,6 @@ Proyek ini dibuat untuk keperluan pembelajaran dan portofolio.
 
 Dibuat oleh **Dejan Amru**
 
-- GitHub: [@username](https://github.com/Dejan Amru)
+- GitHub: [@username](https://github.com/DejansAmru)
 - LinkedIn: [Profil LinkedIn Anda](https://linkedin.com/in/dejan amru)
 - Email: dejanbodo5@gmail.com
